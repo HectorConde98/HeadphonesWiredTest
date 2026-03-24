@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using NAudio.CoreAudioApi;
 
@@ -114,21 +115,22 @@ namespace BluetoothHeadphoneTest
                 Player = new MiniPlayerWidget
                 {
                     Location = new Point(24, stepsTop + stepsPanel.Height + 10),
-                    Size = new Size(820, 110),
-                    Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                    Size = new Size((int)(card.Width * 0.55) - 12, 110),
+                    Anchor = AnchorStyles.Top | AnchorStyles.Left
                 };
                 card.Controls.Add(Player);
                 card.Resize += (s, e) =>
                 {
-                    stepsPanel.Size = new Size(card.Width - 48, 160);
-                    Player.Size = new Size(card.Width - 48, 110);
+                    int w = (int)(card.Width * 0.55) - 12;
+                    stepsPanel.Size = new Size(w, 160);
+                    Player.Size = new Size(w, 110);
                     Player.Location = new Point(24, stepsTop + stepsPanel.Height + 10);
                 };
             }
             else
             {
                 card.Resize += (s, e) =>
-                    stepsPanel.Size = new Size(card.Width - 48, card.Height - 230);
+                    stepsPanel.Size = new Size((int)(card.Width * 0.55) - 12, card.Height - 230);
             }
 
             Controls.Add(card);
@@ -231,6 +233,77 @@ namespace BluetoothHeadphoneTest
             stepsPanel.Controls.Add(lbl);
             stepsPanel.Resize += (s, e) => lbl.Size = new Size(stepsPanel.Width - 40, 30);
             return lbl;
+        }
+
+        /// <summary>
+        /// Crea un PictureBox con un GIF animado cargado desde recurso embebido.
+        /// El GIF se posiciona en la columna derecha del card, alineado con el stepsPanel.
+        /// </summary>
+        protected PictureBox MakeAnimatedGif(string resourceFileName)
+        {
+            var pic = new PictureBox
+            {
+                Size = new Size(260, 180),
+                Location = new Point((int)(card.Width * 0.55) + 10, 140),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = ColorTranslator.FromHtml("#EAF0FA"),
+                BorderStyle = BorderStyle.None,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+            };
+
+            // Cargar GIF animado desde recurso embebido
+            try
+            {
+                var assembly = System.Reflection.Assembly.GetExecutingAssembly();
+                string resName = assembly.GetManifestResourceNames()
+                    .FirstOrDefault(n => n.EndsWith(resourceFileName));
+
+                if (resName != null)
+                {
+                    var stream = assembly.GetManifestResourceStream(resName);
+                    if (stream != null)
+                    {
+                        var img = Image.FromStream(stream);
+                        pic.Image = img;
+                        // Activar animación del GIF
+                        ImageAnimator.Animate(img, (s, e) =>
+                        {
+                            if (pic.IsDisposed) return;
+                            ImageAnimator.UpdateFrames(img);
+                            pic.Invalidate();
+                        });
+                        pic.Disposed += (s, e) => ImageAnimator.StopAnimate(img, null);
+                    }
+                }
+            }
+            catch { /* placeholder vacío si no encuentra el recurso */ }
+
+            // Placeholder si no hay imagen
+            pic.Paint += (s, e) =>
+            {
+                if (pic.Image != null) return;
+                using var pen = new Pen(BorderColor, 1);
+                using var font = new Font("Segoe UI", 9f, FontStyle.Italic);
+                using var brush = new SolidBrush(TextMuted);
+                e.Graphics.DrawRectangle(pen, 0, 0, pic.Width - 1, pic.Height - 1);
+                e.Graphics.DrawString("[ GIF ]", font, brush,
+                    new RectangleF(0, 0, pic.Width, pic.Height),
+                    new StringFormat
+                    {
+                        Alignment = StringAlignment.Center,
+                        LineAlignment = StringAlignment.Center
+                    });
+            };
+
+            card.Controls.Add(pic);
+            card.Resize += (s, e) =>
+            {
+                int gifX = (int)(card.Width * 0.55) + 10;
+                int gifW = card.Width - gifX - 24;
+                pic.Location = new Point(gifX, 140);
+                pic.Size = new Size(Math.Max(gifW, 80), 180);
+            };
+            return pic;
         }
     }
 
@@ -442,7 +515,7 @@ namespace BluetoothHeadphoneTest
 
             var lblMain = new Label
             {
-                Text = "Coloque los audífonos\nen las orejas",
+                Text = "Coloque los audífonos\nen sus orejas",
                 Font = new Font("Segoe UI", 18f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 AutoSize = false,
@@ -471,7 +544,7 @@ namespace BluetoothHeadphoneTest
             // PictureBox listo para asignar una Image desde recursos
             var picBox = new PictureBox
             {
-                Size = new Size(280, 170),
+                Size = new Size(320, 200),
                 Location = new Point(420, 140),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
@@ -496,15 +569,19 @@ namespace BluetoothHeadphoneTest
                     });
             };
 
-            // ── Cargar imagen desde archivo externo ─────────────────
+            // ── Cargar imagen desde recurso embebido ────────────────
             try
             {
-                string imgPath = Path.Combine(
-                    AppDomain.CurrentDomain.BaseDirectory,
-                    "assets", "Momentum4.jpg");
+                var assembly = System.Reflection.Assembly.GetExecutingAssembly();
+                string resourceName = assembly.GetManifestResourceNames()
+                    .FirstOrDefault(n => n.EndsWith("Momentum4.jpg"));
 
-                if (File.Exists(imgPath))
-                    picBox.Image = Image.FromFile(imgPath);
+                if (resourceName != null)
+                {
+                    using var stream = assembly.GetManifestResourceStream(resourceName);
+                    if (stream != null)
+                        picBox.Image = Image.FromStream(stream);
+                }
             }
             catch { /* Si no se encuentra la imagen, se muestra el placeholder */ }
 
@@ -533,9 +610,10 @@ namespace BluetoothHeadphoneTest
 
         public BluetoothConnectionPanel() : base(1, "Conexión Bluetooth", "🔵")
         {
-            MakeStep(1, "Encienda los audífonos", 14);
+            MakeStep(1, "Encienda los audífonos — el LED debe parpadear en AZUL.", 14);
             MakeStep(2, "Asegúrese de que el audífono ya esté PAREADO con este equipo.", 56);
-            MakeStep(3, "El sistema detectará la conexión automáticamente.", 98);     
+            MakeStep(3, "Active el Bluetooth en el audífono para que se conecte.", 98);
+            MakeStep(4, "El sistema detectará la conexión automáticamente.", 140);
 
             _lblDeviceName = new Label
             {
@@ -610,7 +688,9 @@ namespace BluetoothHeadphoneTest
         public PlayPausePanel() : base(3, "Play / Pausa", "⏯", withPlayer: true)
         {
             MakeStep(1, "El reproductor está activo. Presione Play/Pausa en el audífono.", 14);
-            MakeStep(2, "Se indicara si la función de Play/Pausa fue satisfactoria.", 56);
+            MakeStep(2, "El audio debe PAUSAR — el reproductor lo mostrará.", 56);
+            MakeStep(3, "Presione nuevamente — el audio debe REANUDAR.", 98);
+            MakeAnimatedGif("playpause.gif");
 
             SetStatus("⏳  Presione Play/Pausa en el audífono para pausar el audio...", AccentYellow);
 
@@ -673,6 +753,7 @@ namespace BluetoothHeadphoneTest
             MakeStep(1, "El reproductor está activo.", 14);
             MakeStep(2, "Presione el botón de Pista Anterior en el audífono.", 56);
             MakeStep(3, "El reproductor mostrará el cambio de pista automáticamente.", 98);
+            MakeAnimatedGif("previous.gif");
 
             SetStatus("⏳  Esperando comando de Pista Anterior...", AccentYellow);
 
@@ -728,6 +809,7 @@ namespace BluetoothHeadphoneTest
             MakeStep(1, "El reproductor está activo.", 14);
             MakeStep(2, "Presione el botón de Pista Siguiente en el audífono.", 56);
             MakeStep(3, "El reproductor mostrará el cambio de pista automáticamente.", 98);
+            MakeAnimatedGif("next.gif");
 
             SetStatus("⏳  Esperando comando de Pista Siguiente...", AccentYellow);
 
@@ -787,6 +869,7 @@ namespace BluetoothHeadphoneTest
             MakeStep(1, "El sistema registra el volumen inicial automáticamente.", 14);
             MakeStep(2, "Presione y mantenga el botón (+) del audífono.", 56);
             MakeStep(3, "Suba el volumen al menos 20 puntos por encima del nivel inicial.", 98);
+            MakeAnimatedGif("volumeup.gif");
 
             var lblFreq = new Label
             {
@@ -918,6 +1001,7 @@ namespace BluetoothHeadphoneTest
             MakeStep(1, "El sistema registra el volumen inicial automáticamente.", 14);
             MakeStep(2, "Presione y mantenga el botón (−) del audífono.", 56);
             MakeStep(3, "Baje el volumen al menos 20 puntos por debajo del nivel inicial.", 98);
+            MakeAnimatedGif("volumedown.gif");
 
             var lblFreq = new Label
             {

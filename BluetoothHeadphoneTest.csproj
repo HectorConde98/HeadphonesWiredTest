@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -12,10 +12,26 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="assets\next.gif" />
+    <None Remove="assets\playpause.gif" />
+    <None Remove="assets\previous.gif" />
+    <None Remove="assets\volumedown.gif" />
+    <None Remove="assets\volumeup.gif" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
-	 <Content Include="assets\Momentum4.jpg">
+	 <EmbeddedResource Include="assets\Momentum4.jpg">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	 </Content>
+	 </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="assets\next.gif" />
+    <EmbeddedResource Include="assets\playpause.gif" />
+    <EmbeddedResource Include="assets\previous.gif" />
+    <EmbeddedResource Include="assets\volumedown.gif" />
+    <EmbeddedResource Include="assets\volumeup.gif" />
   </ItemGroup>
 
 </Project>
