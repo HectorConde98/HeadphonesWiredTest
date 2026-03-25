@@ -41,6 +41,10 @@ namespace BluetoothHeadphoneTest
             this.components = new System.ComponentModel.Container();
             this.SuspendLayout();
 
+            this.FormBorderStyle = FormBorderStyle.None;
+            this.WindowState = FormWindowState.Maximized;
+            this.Bounds = Screen.PrimaryScreen.Bounds;
+
             // ── FORM ──────────────────────────────────────────────
             this.Text = "PRUEBA DE AUDÍFONOS BLUETOOTH";
             this.Size = new Size(900, 700);
