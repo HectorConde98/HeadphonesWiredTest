@@ -41,9 +41,12 @@ namespace BluetoothHeadphoneTest
             this.components = new System.ComponentModel.Container();
             this.SuspendLayout();
 
+            // ── WINDOW STATE ─────────────────────────────────────
             this.FormBorderStyle = FormBorderStyle.None;
             this.WindowState = FormWindowState.Maximized;
             this.Bounds = Screen.PrimaryScreen.Bounds;
+            this.MinimumSize = Screen.PrimaryScreen.Bounds.Size;
+            this.MaximumSize = Screen.PrimaryScreen.Bounds.Size;
 
             // ── FORM ──────────────────────────────────────────────
             this.Text = "PRUEBA DE AUDÍFONOS BLUETOOTH";
@@ -52,15 +55,13 @@ namespace BluetoothHeadphoneTest
             this.BackColor = ColorTranslator.FromHtml("#F4F7FC");
             this.ForeColor = Color.White;
             this.Font = new Font("Segoe UI", 10f);
-            this.FormBorderStyle = FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
             this.Load += MainForm_Load;
 
             // ── HEADER ────────────────────────────────────────────
             panelHeader = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 80,
+                Height = 160,
                 BackColor = ColorTranslator.FromHtml("#E8EEF8"),
                 Padding = new Padding(20, 0, 20, 0)
             };
@@ -83,7 +84,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = ColorTranslator.FromHtml("#5A6F90"),
                 AutoSize = false,
                 Size = new Size(200, 40),
-                Location = new Point(660, 20),
+                Location = new Point(2250, 20),
                 TextAlign = ContentAlignment.MiddleRight
             };
 
@@ -109,7 +110,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = ColorTranslator.FromHtml("#0099BB"),
                 AutoSize = false,
                 Size = new Size(160, 28),
-                Location = new Point(20, 8),
+                Location = new Point(30, 8),
                 TextAlign = ContentAlignment.MiddleLeft
             };
 
@@ -118,7 +119,7 @@ namespace BluetoothHeadphoneTest
                 Minimum = 0,
                 Maximum = 100,
                 Value = 0,
-                Size = new Size(580, 18),
+                Size = new Size(1550, 18),
                 Location = new Point(190, 14),
                 Style = ProgressBarStyle.Continuous
             };

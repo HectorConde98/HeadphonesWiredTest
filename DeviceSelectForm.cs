@@ -28,8 +28,16 @@ namespace BluetoothHeadphoneTest
 
         public DeviceSelectForm()
         {
+            // ── WINDOW STATE ─────────────────────────────────────
+            this.FormBorderStyle = FormBorderStyle.None;
+            this.WindowState = FormWindowState.Maximized;
+            this.Bounds = Screen.PrimaryScreen.Bounds;
+            this.MinimumSize = Screen.PrimaryScreen.Bounds.Size;
+            this.MaximumSize = Screen.PrimaryScreen.Bounds.Size;
             InitUI();
             this.Load += (s, e) => LoadDevices();
+
+
         }
 
         private void InitUI()
@@ -41,21 +49,21 @@ namespace BluetoothHeadphoneTest
             BackColor = BgDark;
             ForeColor = TextPrimary;
             Font = new Font("Segoe UI", 10f);
-            FormBorderStyle = FormBorderStyle.FixedDialog;
+            //FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
 
             // ── Header ──────────────────────────────────────────────
             var panelHeader = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 80,
+                Height = 120,
                 BackColor = ColorTranslator.FromHtml("#E8EEF8")
             };
 
             var lblTitle = new Label
             {
                 Text = "🔵  SELECCIÓN DE DISPOSITIVO",
-                Font = new Font("Segoe UI", 13f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 14f, FontStyle.Bold),
                 ForeColor = AccentCyan,
                 AutoSize = false,
                 Size = new Size(520, 40),
@@ -66,10 +74,10 @@ namespace BluetoothHeadphoneTest
             var lblSub = new Label
             {
                 Text = "Seleccione el audífono a probar antes de iniciar la secuencia.",
-                Font = new Font("Segoe UI", 9f),
+                Font = new Font("Segoe UI", 11f),
                 ForeColor = TextMuted,
                 AutoSize = false,
-                Size = new Size(520, 24),
+                Size = new Size(520, 30),
                 Location = new Point(20, 50),
                 TextAlign = ContentAlignment.MiddleLeft
             };
@@ -91,8 +99,9 @@ namespace BluetoothHeadphoneTest
             // ── Device List ─────────────────────────────────────────
             listDevices = new ListBox
             {
-                Location = new Point(20, 130),
+      
                 Size = new Size(520, 220),
+                Location = new Point((Screen.PrimaryScreen.Bounds.Width - 520) / 2,130), //Toma el ancho de la pantalla para centrar
                 BackColor = BgCard,
                 ForeColor = TextPrimary,
                 Font = new Font("Segoe UI", 11f),
@@ -112,7 +121,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentYellow,
                 AutoSize = false,
                 Size = new Size(520, 28),
-                Location = new Point(20, 360),
+                Location = new Point((Screen.PrimaryScreen.Bounds.Width - 520) / 2, 360),
                 TextAlign = ContentAlignment.MiddleLeft
             };
 
@@ -121,7 +130,7 @@ namespace BluetoothHeadphoneTest
             {
                 Text = "↺  Actualizar",
                 Size = new Size(150, 44),
-                Location = new Point(20, 400),
+                Location = new Point((Screen.PrimaryScreen.Bounds.Width - 520) / 2, 400),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = ColorTranslator.FromHtml("#E8EEF8"),
                 ForeColor = ColorTranslator.FromHtml("#1A2640"),
@@ -135,7 +144,7 @@ namespace BluetoothHeadphoneTest
             {
                 Text = "▶  Iniciar Pruebas",
                 Size = new Size(200, 44),
-                Location = new Point(340, 400),
+                Location = new Point((Screen.PrimaryScreen.Bounds.Width + 120) / 2, 400),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = ColorTranslator.FromHtml("#00A85A"),
                 ForeColor = Color.White,

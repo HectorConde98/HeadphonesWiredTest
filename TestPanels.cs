@@ -243,8 +243,8 @@ namespace BluetoothHeadphoneTest
         {
             var pic = new PictureBox
             {
-                Size = new Size(260, 180),
-                Location = new Point((int)(card.Width * 0.55) + 10, 140),
+                Size = new Size(560, 180),
+                Location = new Point((int)(card.Width) + 10, 140),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
                 BorderStyle = BorderStyle.None,
@@ -285,7 +285,7 @@ namespace BluetoothHeadphoneTest
                 using var pen = new Pen(BorderColor, 1);
                 using var font = new Font("Segoe UI", 9f, FontStyle.Italic);
                 using var brush = new SolidBrush(TextMuted);
-                e.Graphics.DrawRectangle(pen, 0, 0, pic.Width - 1, pic.Height - 1);
+                e.Graphics.DrawRectangle(pen, 0, 0, pic.Width*2 - 1, pic.Height - 1);
                 e.Graphics.DrawString("[ GIF ]", font, brush,
                     new RectangleF(0, 0, pic.Width, pic.Height),
                     new StringFormat
@@ -298,9 +298,9 @@ namespace BluetoothHeadphoneTest
             card.Controls.Add(pic);
             card.Resize += (s, e) =>
             {
-                int gifX = (int)(card.Width * 0.55) + 10;
-                int gifW = card.Width - gifX - 24;
-                pic.Location = new Point(gifX, 140);
+                int gifX = (int)(card.Width * 0.85) + 5;
+                int gifW = card.Width - gifX - 14;
+                pic.Location = new Point(gifX-225, 180);
                 pic.Size = new Size(Math.Max(gifW, 80), 180);
             };
             return pic;
@@ -333,7 +333,7 @@ namespace BluetoothHeadphoneTest
         {
             BackColor = Bg;
             BorderStyle = BorderStyle.None;
-            Padding = new Padding(10);
+            Padding = new Padding(40);
 
             // State badge
             _lblState = new Label
@@ -376,7 +376,7 @@ namespace BluetoothHeadphoneTest
             _vizBar = new Panel
             {
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
-                Location = new Point(10, 70),
+                Location = new Point(10, 50),
                 Size = new Size(Width - 20, 28),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
@@ -515,12 +515,12 @@ namespace BluetoothHeadphoneTest
 
             var lblMain = new Label
             {
-                Text = "Coloque los audífonos\nen sus orejas",
-                Font = new Font("Segoe UI", 18f, FontStyle.Bold),
+                Text = "Coloque los audífonos\nen las orejas",
+                Font = new Font("Segoe UI", 23f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 AutoSize = false,
-                Size = new Size(380, 80),
-                Location = new Point(24, 158),
+                Size = new Size(420, 200),
+                Location = new Point(((Screen.PrimaryScreen.Bounds.Width + 120) / 2)-620, ((Screen.PrimaryScreen.Bounds.Height) / 2) -420),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
@@ -533,7 +533,7 @@ namespace BluetoothHeadphoneTest
                 BackColor = AccentGreen,
                 FlatStyle = FlatStyle.Flat,
                 Size = new Size(260, 52),
-                Location = new Point(24, 260),
+                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2)-520, ((Screen.PrimaryScreen.Bounds.Height)/2)-100),
                 Cursor = Cursors.Hand,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
@@ -544,8 +544,8 @@ namespace BluetoothHeadphoneTest
             // PictureBox listo para asignar una Image desde recursos
             var picBox = new PictureBox
             {
-                Size = new Size(320, 200),
-                Location = new Point(420, 140),
+                Size = new Size(620, 400),
+                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2)-100, 240),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
                 BorderStyle = BorderStyle.None,
@@ -590,7 +590,7 @@ namespace BluetoothHeadphoneTest
             // Reposicionar imagen al redimensionar la ventana
             card.Resize += (s, e) =>
             {
-                picBox.Location = new Point(card.Width - 360, 140);
+                picBox.Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2) - 100, 240);
             };
 
             SetStatus("⏳  Coloque los audífonos y presione Continuar...", AccentYellow);
@@ -622,7 +622,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentCyan,
                 BackColor = ColorTranslator.FromHtml("#E0F4FA"),
                 AutoSize = false,
-                Size = new Size(stepsPanel.Width - 40, 28),
+                Size = new Size(stepsPanel.Width - 10, 28),
                 Location = new Point(20, 188),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(8, 0, 0, 0),
@@ -903,7 +903,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = TextMuted,
                 AutoSize = false,
                 Size = new Size(140, 24),
-                Location = new Point(24, 422),
+                Location = new Point(24, 522),
                 TextAlign = ContentAlignment.MiddleLeft
             };
             _volBar = new ProgressBar
@@ -912,7 +912,7 @@ namespace BluetoothHeadphoneTest
                 Maximum = 100,
                 Value = 50,
                 Size = new Size(card.Width - 200, 24),
-                Location = new Point(24, 450),
+                Location = new Point(54, 550),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             _volLabel = new Label
@@ -922,7 +922,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentYellow,
                 AutoSize = false,
                 Size = new Size(70, 24),
-                Location = new Point(card.Width - 120, 450),
+                Location = new Point(card.Width - 120, 1050),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
@@ -932,7 +932,7 @@ namespace BluetoothHeadphoneTest
             {
                 _lblTarget.Size = new Size(card.Width - 48, 28);
                 _volBar.Size = new Size(card.Width - 200, 24);
-                _volLabel.Location = new Point(card.Width - 120, 450);
+                _volLabel.Location = new Point(card.Width - 120, 550);
             };
 
             _monitor = new VolumeMonitor();
@@ -1035,7 +1035,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = TextMuted,
                 AutoSize = false,
                 Size = new Size(140, 24),
-                Location = new Point(24, 422),
+                Location = new Point(24, 522),
                 TextAlign = ContentAlignment.MiddleLeft
             };
             _volBar = new ProgressBar
@@ -1044,7 +1044,7 @@ namespace BluetoothHeadphoneTest
                 Maximum = 100,
                 Value = 50,
                 Size = new Size(card.Width - 200, 24),
-                Location = new Point(24, 450),
+                Location = new Point(24, 550),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             _volLabel = new Label
@@ -1054,7 +1054,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentYellow,
                 AutoSize = false,
                 Size = new Size(70, 24),
-                Location = new Point(card.Width - 120, 450),
+                Location = new Point(card.Width - 120, 550),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
@@ -1064,7 +1064,7 @@ namespace BluetoothHeadphoneTest
             {
                 _lblTarget.Size = new Size(card.Width - 48, 28);
                 _volBar.Size = new Size(card.Width - 200, 24);
-                _volLabel.Location = new Point(card.Width - 120, 450);
+                _volLabel.Location = new Point(card.Width - 120, 550);
             };
 
             _monitor = new VolumeMonitor();
