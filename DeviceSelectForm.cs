@@ -7,7 +7,6 @@ namespace BluetoothHeadphoneTest
 {
     public class DeviceSelectForm : Form
     {
-        // El dispositivo que eligió el operador
         public BluetoothDeviceInfo SelectedDevice { get; private set; }
 
         private static readonly Color BgDark = ColorTranslator.FromHtml("#F4F7FC");
@@ -28,35 +27,31 @@ namespace BluetoothHeadphoneTest
 
         public DeviceSelectForm()
         {
-            // ── WINDOW STATE ─────────────────────────────────────
+            // Pantalla completa sin bordes — igual que MainForm
             this.FormBorderStyle = FormBorderStyle.None;
             this.WindowState = FormWindowState.Maximized;
             this.Bounds = Screen.PrimaryScreen.Bounds;
-            this.MinimumSize = Screen.PrimaryScreen.Bounds.Size;
-            this.MaximumSize = Screen.PrimaryScreen.Bounds.Size;
+            this.MinimumSize = new Size(600, 480);
+            // Sin MaximumSize fijo
+
             InitUI();
             this.Load += (s, e) => LoadDevices();
-
-
+            this.Resize += (s, e) => RelayoutControls();
         }
 
         private void InitUI()
         {
             Text = "Seleccionar Dispositivo Bluetooth";
-            Size = new Size(560, 520);
-            MinimumSize = new Size(560, 520);
-            StartPosition = FormStartPosition.CenterScreen;
             BackColor = BgDark;
             ForeColor = TextPrimary;
             Font = new Font("Segoe UI", 10f);
-            //FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
 
-            // ── Header ──────────────────────────────────────────────
+            // ── Header (Dock=Top, altura fija) ──────────────────────
             var panelHeader = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 120,
+                Height = 90,
                 BackColor = ColorTranslator.FromHtml("#E8EEF8")
             };
 
@@ -66,10 +61,14 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 14f, FontStyle.Bold),
                 ForeColor = AccentCyan,
                 AutoSize = false,
-                Size = new Size(520, 40),
-                Location = new Point(20, 12),
-                TextAlign = ContentAlignment.MiddleLeft
+                Dock = DockStyle.None,
+                Size = new Size(600, 40),
+                Location = new Point(20, 10),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
+            panelHeader.Resize += (s, e) =>
+                lblTitle.Size = new Size(panelHeader.Width - 40, 40);
 
             var lblSub = new Label
             {
@@ -77,14 +76,17 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 11f),
                 ForeColor = TextMuted,
                 AutoSize = false,
-                Size = new Size(520, 30),
-                Location = new Point(20, 50),
-                TextAlign = ContentAlignment.MiddleLeft
+                Size = new Size(600, 28),
+                Location = new Point(20, 52),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
+            panelHeader.Resize += (s, e) =>
+                lblSub.Size = new Size(panelHeader.Width - 40, 28);
 
             panelHeader.Controls.AddRange(new Control[] { lblTitle, lblSub });
 
-            // ── Instruction ─────────────────────────────────────────
+            // ── Instrucción ─────────────────────────────────────────
             lblInstruction = new Label
             {
                 Text = "Dispositivos Bluetooth pareados en este equipo:",
@@ -92,22 +94,20 @@ namespace BluetoothHeadphoneTest
                 ForeColor = TextPrimary,
                 AutoSize = false,
                 Size = new Size(520, 28),
-                Location = new Point(20, 96),
                 TextAlign = ContentAlignment.MiddleLeft
+                // Location se asigna en RelayoutControls()
             };
 
-            // ── Device List ─────────────────────────────────────────
+            // ── Lista de dispositivos ────────────────────────────────
             listDevices = new ListBox
             {
-      
-                Size = new Size(520, 220),
-                Location = new Point((Screen.PrimaryScreen.Bounds.Width - 520) / 2,130), //Toma el ancho de la pantalla para centrar
                 BackColor = BgCard,
                 ForeColor = TextPrimary,
                 Font = new Font("Segoe UI", 11f),
                 BorderStyle = BorderStyle.FixedSingle,
                 ItemHeight = 36,
                 DrawMode = DrawMode.OwnerDrawFixed
+                // Size y Location en RelayoutControls()
             };
             listDevices.DrawItem += ListDevices_DrawItem;
             listDevices.DoubleClick += (s, e) => TryStart();
@@ -120,17 +120,15 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Italic),
                 ForeColor = AccentYellow,
                 AutoSize = false,
-                Size = new Size(520, 28),
-                Location = new Point((Screen.PrimaryScreen.Bounds.Width - 520) / 2, 360),
                 TextAlign = ContentAlignment.MiddleLeft
+                // Location en RelayoutControls()
             };
 
-            // ── Buttons ─────────────────────────────────────────────
+            // ── Botones ─────────────────────────────────────────────
             btnRefresh = new Button
             {
                 Text = "↺  Actualizar",
-                Size = new Size(150, 44),
-                Location = new Point((Screen.PrimaryScreen.Bounds.Width - 520) / 2, 400),
+                Size = new Size(160, 44),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = ColorTranslator.FromHtml("#E8EEF8"),
                 ForeColor = ColorTranslator.FromHtml("#1A2640"),
@@ -144,9 +142,8 @@ namespace BluetoothHeadphoneTest
             {
                 Text = "▶  Iniciar Pruebas",
                 Size = new Size(200, 44),
-                Location = new Point((Screen.PrimaryScreen.Bounds.Width + 120) / 2, 400),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = ColorTranslator.FromHtml("#00A85A"),
+                BackColor = ColorTranslator.FromHtml("#C8D4E8"),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 11f, FontStyle.Bold),
                 Cursor = Cursors.Hand,
@@ -155,10 +152,42 @@ namespace BluetoothHeadphoneTest
             btnStart.FlatAppearance.BorderSize = 0;
             btnStart.Click += (s, e) => TryStart();
 
-            // ── Assemble ────────────────────────────────────────────
+            // ── Ensamblar ────────────────────────────────────────────
             Controls.AddRange(new Control[] {
                 panelHeader, lblInstruction, listDevices,
                 lblStatus, btnRefresh, btnStart });
+        }
+
+        /// <summary>
+        /// Reposiciona todos los controles de contenido de forma relativa
+        /// al tamaño actual de la ventana. Se llama en Load y en Resize.
+        /// </summary>
+        private void RelayoutControls()
+        {
+            // Ancho de contenido: centrado, máximo 600 px, con márgen de 40 px mínimo
+            int contentW = Math.Min(600, ClientSize.Width - 80);
+            int startX = (ClientSize.Width - contentW) / 2;
+
+            // El header tiene Dock=Top (90 px) — el área libre empieza en Y=90
+            int y = 90 + 16;
+
+            lblInstruction.Location = new Point(startX, y);
+            lblInstruction.Size = new Size(contentW, 28);
+            y += 34;
+
+            // Lista: altura restante hasta los botones (reservar ~140 px abajo)
+            int listH = Math.Max(120, ClientSize.Height - y - 140);
+            listDevices.Location = new Point(startX, y);
+            listDevices.Size = new Size(contentW, listH);
+            y += listH + 12;
+
+            lblStatus.Location = new Point(startX, y);
+            lblStatus.Size = new Size(contentW, 28);
+            y += 38;
+
+            // Botones: Actualizar a la izquierda, Iniciar a la derecha del bloque
+            btnRefresh.Location = new Point(startX, y);
+            btnStart.Location = new Point(startX + contentW - 200, y);
         }
 
         private void LoadDevices()
@@ -202,10 +231,10 @@ namespace BluetoothHeadphoneTest
 
         private void UpdateButtons()
         {
-            bool validSelection = listDevices.SelectedIndex >= 0
-                               && listDevices.SelectedItem is BluetoothDeviceInfo;
-            btnStart.Enabled = validSelection;
-            btnStart.BackColor = validSelection
+            bool ok = listDevices.SelectedIndex >= 0
+                   && listDevices.SelectedItem is BluetoothDeviceInfo;
+            btnStart.Enabled = ok;
+            btnStart.BackColor = ok
                 ? ColorTranslator.FromHtml("#00A85A")
                 : ColorTranslator.FromHtml("#C8D4E8");
         }
@@ -237,19 +266,15 @@ namespace BluetoothHeadphoneTest
 
             if (item is BluetoothDeviceInfo dev)
             {
-                // Status dot
-                var dotColor = dev.IsConnected ? AccentGreen : BorderColor;
-                using var dotBrush = new SolidBrush(dotColor);
+                using var dotBrush = new SolidBrush(dev.IsConnected ? AccentGreen : BorderColor);
                 e.Graphics.FillEllipse(dotBrush,
                     e.Bounds.Left + 12, e.Bounds.Top + 12, 12, 12);
 
-                // Device name
                 using var nameBrush = new SolidBrush(TextPrimary);
                 e.Graphics.DrawString(dev.Name,
                     new Font("Segoe UI", 11f, FontStyle.Bold), nameBrush,
                     e.Bounds.Left + 34, e.Bounds.Top + 4);
 
-                // MAC + status
                 string sub = dev.IsConnected
                     ? $"{dev.Address}  •  Conectado"
                     : $"{dev.Address}  •  No conectado";
@@ -271,7 +296,6 @@ namespace BluetoothHeadphoneTest
 
         protected override void Dispose(bool disposing)
         {
-
             base.Dispose(disposing);
         }
     }

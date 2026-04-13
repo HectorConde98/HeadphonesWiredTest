@@ -35,13 +35,12 @@ namespace BluetoothHeadphoneTest
         protected Label labelStatusIndicator;
         protected Panel statusBar;
 
-        // Mini player widget shown on relevant tests
         protected MiniPlayerWidget Player;
 
         protected TestPanel(int number, string name, string icon, bool withPlayer = false)
         {
             BackColor = BgDark;
-            Padding = new Padding(24);
+            Padding = new Padding(16);
 
             card = new Panel { BackColor = BgCard, Dock = DockStyle.Fill };
             card.Paint += (s, e) =>
@@ -50,6 +49,7 @@ namespace BluetoothHeadphoneTest
                 e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
             };
 
+            // ── Etiqueta de número de prueba (esquina superior izquierda) ───
             labelTestNumber = new Label
             {
                 Text = number > 1
@@ -60,11 +60,12 @@ namespace BluetoothHeadphoneTest
                 BackColor = ColorTranslator.FromHtml("#E0F4FA"),
                 AutoSize = false,
                 Size = new Size(160, 28),
-                Location = new Point(24, 20),
-                TextAlign = ContentAlignment.MiddleCenter
+                Location = new Point(16, 14),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
 
-            // ── Nombre del dispositivo — esquina superior derecha ────────────
+            // ── Nombre del dispositivo (esquina superior derecha) ────────────
             var labelDevice = new Label
             {
                 Text = string.IsNullOrWhiteSpace(DeviceAssets.DeviceName)
@@ -75,37 +76,45 @@ namespace BluetoothHeadphoneTest
                 BackColor = ColorTranslator.FromHtml("#E0F4FA"),
                 AutoSize = false,
                 Size = new Size(260, 28),
-                Location = new Point(card.Width - 284, 20),
+                Location = new Point(Math.Max(180, card.Width - 280), 14),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
             card.Controls.Add(labelDevice);
-            card.Resize += (s, e) => labelDevice.Location = new Point(card.Width - 284, 20);
+            card.Resize += (s, e) =>
+                labelDevice.Location = new Point(Math.Max(180, card.Width - 280), 14);
 
+            // ── Ícono ────────────────────────────────────────────────────────
             labelIcon = new Label
             {
                 Text = icon,
-                Font = new Font("Segoe UI Emoji", 38f),
+                Font = new Font("Segoe UI Emoji", 34f),
                 ForeColor = AccentYellow,
                 AutoSize = false,
-                Size = new Size(80, 76),
-                Location = new Point(24, 58),
-                TextAlign = ContentAlignment.MiddleCenter
+                Size = new Size(72, 68),
+                Location = new Point(16, 50),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
 
+            // ── Nombre de la prueba ──────────────────────────────────────────
             labelTestName = new Label
             {
                 Text = name,
-                Font = new Font("Segoe UI", 17f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 16f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 AutoSize = false,
-                Size = new Size(660, 48),
-                Location = new Point(112, 66),
-                TextAlign = ContentAlignment.MiddleLeft
+                Size = new Size(600, 46),
+                Location = new Point(96, 58),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
+            card.Resize += (s, e) =>
+                labelTestName.Size = new Size(Math.Max(200, card.Width - 380), 46);
 
+            // ── Barra de estado (Dock=Bottom) ────────────────────────────────
             statusBar = new Panel
-            { BackColor = ColorTranslator.FromHtml("#EAF0FA"), Height = 50, Dock = DockStyle.Bottom };
+            { BackColor = ColorTranslator.FromHtml("#EAF0FA"), Height = 48, Dock = DockStyle.Bottom };
             labelStatusIndicator = new Label
             {
                 Text = "⏳  Esperando acción del audífono...",
@@ -117,11 +126,12 @@ namespace BluetoothHeadphoneTest
             };
             statusBar.Controls.Add(labelStatusIndicator);
 
-            int stepsTop = withPlayer ? 152 : 152;
+            // ── Panel de pasos (columna izquierda ~55% del card) ─────────────
             stepsPanel = new Panel
             {
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
-                Location = new Point(24, stepsTop),
+                Location = new Point(16, 128),
+                Size = new Size(400, 200),          // tamaño inicial; se ajusta en Resize
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
 
@@ -132,23 +142,28 @@ namespace BluetoothHeadphoneTest
             {
                 Player = new MiniPlayerWidget
                 {
-                    Location = new Point(24, stepsTop + stepsPanel.Height + 10),
-                    Size = new Size((int)(card.Width * 0.55) - 12, 110),
+                    Location = new Point(16, 128 + 200 + 8),
+                    Size = new Size(400, 110),
                     Anchor = AnchorStyles.Top | AnchorStyles.Left
                 };
                 card.Controls.Add(Player);
+
                 card.Resize += (s, e) =>
                 {
-                    int w = (int)(card.Width * 0.55) - 12;
-                    stepsPanel.Size = new Size(w, 160);
-                    Player.Size = new Size(w, 110);
-                    Player.Location = new Point(24, stepsTop + stepsPanel.Height + 10);
+                    int colW = (int)(card.Width * 0.54) - 8;
+                    stepsPanel.Size = new Size(colW, 160);
+                    Player.Size = new Size(colW, 110);
+                    Player.Location = new Point(16, 128 + stepsPanel.Height + 8);
                 };
             }
             else
             {
                 card.Resize += (s, e) =>
-                    stepsPanel.Size = new Size((int)(card.Width * 0.55) - 12, card.Height - 230);
+                {
+                    int colW = (int)(card.Width * 0.54) - 8;
+                    int colH = Math.Max(120, card.Height - 220);
+                    stepsPanel.Size = new Size(colW, colH);
+                };
             }
 
             Controls.Add(card);
@@ -187,8 +202,9 @@ namespace BluetoothHeadphoneTest
                 BackColor = AccentCyan,
                 AutoSize = false,
                 Size = new Size(30, 30),
-                Location = new Point(20, yOffset + 2),
-                TextAlign = ContentAlignment.MiddleCenter
+                Location = new Point(16, yOffset + 2),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
             badge.Paint += (s, e) =>
             {
@@ -202,14 +218,14 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 10.5f),
                 ForeColor = TextPrimary,
                 AutoSize = false,
-                Size = new Size(stepsPanel.Width - 80, 36),
-                Location = new Point(62, yOffset),
+                Size = new Size(stepsPanel.Width - 60, 36),
+                Location = new Point(52, yOffset),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             stepsPanel.Controls.Add(badge);
             stepsPanel.Controls.Add(lbl);
-            stepsPanel.Resize += (s, e) => lbl.Size = new Size(stepsPanel.Width - 80, 36);
+            stepsPanel.Resize += (s, e) => lbl.Size = new Size(stepsPanel.Width - 60, 36);
             return lbl;
         }
 
@@ -222,14 +238,14 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentCyan,
                 BackColor = ColorTranslator.FromHtml("#E0F4FA"),
                 AutoSize = false,
-                Size = new Size(stepsPanel.Width - 40, 30),
-                Location = new Point(20, y),
+                Size = new Size(stepsPanel.Width - 32, 30),
+                Location = new Point(16, y),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(8, 0, 0, 0),
+                Padding = new Padding(6, 0, 0, 0),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             stepsPanel.Controls.Add(lbl);
-            stepsPanel.Resize += (s, e) => lbl.Size = new Size(stepsPanel.Width - 40, 30);
+            stepsPanel.Resize += (s, e) => lbl.Size = new Size(stepsPanel.Width - 32, 30);
             return lbl;
         }
 
@@ -242,62 +258,85 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentYellow,
                 BackColor = ColorTranslator.FromHtml("#FFF8E0"),
                 AutoSize = false,
-                Size = new Size(stepsPanel.Width - 40, 30),
-                Location = new Point(20, y),
+                Size = new Size(stepsPanel.Width - 32, 30),
+                Location = new Point(16, y),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(8, 0, 0, 0),
+                Padding = new Padding(6, 0, 0, 0),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             stepsPanel.Controls.Add(lbl);
-            stepsPanel.Resize += (s, e) => lbl.Size = new Size(stepsPanel.Width - 40, 30);
+            stepsPanel.Resize += (s, e) => lbl.Size = new Size(stepsPanel.Width - 32, 30);
             return lbl;
         }
 
         /// <summary>
-        /// Crea un PictureBox con un GIF animado cargado desde recurso embebido.
-        /// Busca primero en la carpeta del dispositivo seleccionado; si no existe,
-        /// usa el GIF genérico de la raíz de assets.
-        /// El GIF se posiciona en la columna derecha del card, alineado con el stepsPanel.
+        /// GIF animado en la columna derecha del card (~45% del ancho).
+        /// Se reposiciona y redimensiona automáticamente con el card.
         /// </summary>
         protected PictureBox MakeAnimatedGif(string gifFileName)
         {
+            // Posición y tamaño inicial; se ajusta en card.Resize
+            int gifX = (int)(card.Width * 0.56) + 8;
+            int gifW = Math.Max(80, card.Width - gifX - 16);
+            int gifH = Math.Max(80, card.Height - 220);
+
             var pic = new PictureBox
             {
-                Size = new Size(560, 180),
-                Location = new Point((int)(card.Width) + 10, 140),
+                Size = new Size(gifW, gifH),
+                Location = new Point(gifX, 128),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
                 BorderStyle = BorderStyle.None,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+                Anchor = AnchorStyles.Top | AnchorStyles.Right | AnchorStyles.Bottom
             };
 
-            // Cargar GIF animado usando DeviceAssets (busca primero en carpeta del modelo)
             try
             {
                 var img = DeviceAssets.LoadGif(gifFileName);
                 if (img != null)
                 {
                     pic.Image = img;
-                    // Activar animación del GIF
+
+                    // El callback del ImageAnimator llega desde un hilo secundario.
+                    // UpdateFrames y el Invalidate DEBEN ejecutarse en el hilo UI
+                    // para evitar "Object is currently in use elsewhere".
                     ImageAnimator.Animate(img, (s, e) =>
                     {
                         if (pic.IsDisposed) return;
-                        ImageAnimator.UpdateFrames(img);
-                        pic.Invalidate();
+                        try
+                        {
+                            if (pic.InvokeRequired)
+                                pic.BeginInvoke(new Action(() =>
+                                {
+                                    if (pic.IsDisposed) return;
+                                    ImageAnimator.UpdateFrames(img);
+                                    pic.Invalidate();
+                                }));
+                            else
+                            {
+                                ImageAnimator.UpdateFrames(img);
+                                pic.Invalidate();
+                            }
+                        }
+                        catch { /* control destruido justo en este momento */ }
                     });
-                    pic.Disposed += (s, e) => ImageAnimator.StopAnimate(img, null);
+
+                    pic.Disposed += (s, e) =>
+                    {
+                        ImageAnimator.StopAnimate(img, null);
+                        img.Dispose();
+                    };
                 }
             }
-            catch { /* placeholder vacío si no encuentra el recurso */ }
+            catch { }
 
-            // Placeholder si no hay imagen
             pic.Paint += (s, e) =>
             {
                 if (pic.Image != null) return;
                 using var pen = new Pen(BorderColor, 1);
                 using var font = new Font("Segoe UI", 9f, FontStyle.Italic);
                 using var brush = new SolidBrush(TextMuted);
-                e.Graphics.DrawRectangle(pen, 0, 0, pic.Width * 2 - 1, pic.Height - 1);
+                e.Graphics.DrawRectangle(pen, 0, 0, pic.Width - 1, pic.Height - 1);
                 e.Graphics.DrawString("[ GIF ]", font, brush,
                     new RectangleF(0, 0, pic.Width, pic.Height),
                     new StringFormat
@@ -310,17 +349,18 @@ namespace BluetoothHeadphoneTest
             card.Controls.Add(pic);
             card.Resize += (s, e) =>
             {
-                int gifX = (int)(card.Width * 0.85) + 5;
-                int gifW = card.Width - gifX - 14;
-                pic.Location = new Point(gifX - 225, 180);
-                pic.Size = new Size(Math.Max(gifW, 80), 180);
+                int x = (int)(card.Width * 0.56) + 8;
+                int w = Math.Max(80, card.Width - x - 16);
+                int h = Math.Max(80, card.Height - 220);
+                pic.Location = new Point(x, 128);
+                pic.Size = new Size(w, h);
             };
             return pic;
         }
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  MINI PLAYER WIDGET — visible en pruebas de Play/Pausa, Anterior, Siguiente
+    //  MINI PLAYER WIDGET
     // ═══════════════════════════════════════════════════════════════════════════
     public class MiniPlayerWidget : Panel
     {
@@ -345,51 +385,48 @@ namespace BluetoothHeadphoneTest
         {
             BackColor = Bg;
             BorderStyle = BorderStyle.None;
-            Padding = new Padding(40);
+            Padding = new Padding(8);
 
-            // State badge
             _lblState = new Label
             {
                 Text = "▶  REPRODUCIENDO",
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 ForeColor = Green,
                 AutoSize = false,
-                Size = new Size(200, 28),
-                Location = new Point(10, 8),
+                Size = new Size(200, 26),
+                Location = new Point(8, 6),
                 TextAlign = ContentAlignment.MiddleLeft
             };
 
-            // Track name
             _lblTrack = new Label
             {
                 Text = "♪  Pista 1 — Do (261 Hz)",
                 Font = new Font("Segoe UI", 10f),
                 ForeColor = Cyan,
                 AutoSize = false,
-                Size = new Size(380, 28),
-                Location = new Point(220, 8),
-                TextAlign = ContentAlignment.MiddleLeft
+                Size = new Size(300, 26),
+                Location = new Point(216, 6),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
 
-            // Last command received
             _lblLastCmd = new Label
             {
                 Text = "Último comando: (ninguno)",
                 Font = new Font("Segoe UI", 9f, FontStyle.Italic),
                 ForeColor = Muted,
                 AutoSize = false,
-                Size = new Size(Width - 20, 24),
-                Location = new Point(10, 40),
+                Size = new Size(Width - 16, 22),
+                Location = new Point(8, 36),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
 
-            // Visualizer bar (fake VU meter — shows audio is active)
             _vizBar = new Panel
             {
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
-                Location = new Point(10, 50),
-                Size = new Size(Width - 20, 28),
+                Location = new Point(8, 62),
+                Size = new Size(Width - 16, 26),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             _vizBar.Paint += DrawViz;
@@ -397,34 +434,23 @@ namespace BluetoothHeadphoneTest
             Controls.AddRange(new Control[] { _lblState, _lblTrack, _lblLastCmd, _vizBar });
             Resize += (s, e) =>
             {
-                _lblLastCmd.Size = new Size(Width - 20, 24);
-                _vizBar.Size = new Size(Width - 20, 28);
+                _lblTrack.Size = new Size(Width - 230, 26);
+                _lblLastCmd.Size = new Size(Width - 16, 22);
+                _vizBar.Size = new Size(Width - 16, 26);
             };
 
-            // Create and start audio
             Audio = new AudioPlayer();
-
             Audio.StateChanged += OnStateChanged;
             Audio.TrackChanged += OnTrackChanged;
-
-            // Subscribe to all media commands to show last cmd label
             AppCommandRouter.OnMediaKey += OnCommand;
-
-            // Register as active player for AppCommandRouter
             AppCommandRouter.ActivePlayer = Audio;
-
-            // Start playing
             Audio.Play();
 
-            // Visualizer animation
             _vizTimer = new System.Windows.Forms.Timer { Interval = 80 };
             _vizTimer.Tick += (s, e) =>
             {
                 if (Audio.State == AudioPlayer.PlayerState.Playing)
-                {
-                    _vizPhase++;
-                    _vizBar.Invalidate();
-                }
+                { _vizPhase++; _vizBar.Invalidate(); }
             };
             _vizTimer.Start();
         }
@@ -481,7 +507,6 @@ namespace BluetoothHeadphoneTest
 
             int bars = 40;
             float barW = (float)(panel.Width - 4) / bars;
-            var rng = new Random(42);
             for (int i = 0; i < bars; i++)
             {
                 double h = (Math.Sin((_vizPhase * 0.18) + i * 0.45) * 0.5 + 0.5)
@@ -489,7 +514,10 @@ namespace BluetoothHeadphoneTest
                          * (panel.Height - 4);
                 float x = 2 + i * barW;
                 float y = (float)(panel.Height - 2 - h);
-                using var b = new SolidBrush(Color.FromArgb(0, (int)Math.Min(255, 100 + h * 2), (int)Math.Min(255, 150 + h)));
+                using var b = new SolidBrush(Color.FromArgb(
+                    0,
+                    (int)Math.Min(255, 100 + h * 2),
+                    (int)Math.Min(255, 150 + h)));
                 g.FillRectangle(b, x, y, barW - 1, (float)h);
             }
         }
@@ -509,7 +537,7 @@ namespace BluetoothHeadphoneTest
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  INSTRUCCIÓN PREVIA — COLOCARSE LOS AUDÍFONOS
+    //  PREPARACIÓN — COLOCARSE LOS AUDÍFONOS
     // ═══════════════════════════════════════════════════════════════════════════
     public class HeadphonesOnPanel : TestPanel
     {
@@ -518,25 +546,21 @@ namespace BluetoothHeadphoneTest
             labelTestNumber.Text = "PREPARACIÓN";
             labelTestNumber.BackColor = ColorTranslator.FromHtml("#FFF8E0");
             labelTestNumber.ForeColor = AccentYellow;
-
-            // Ocultar el stepsPanel — no lo usamos en este panel
             stepsPanel.Visible = false;
 
-            // ── Columna izquierda: instrucción + botón ──────────────
-            // Y=152 es justo debajo del encabezado (ícono + título)
-
+            // ── Texto principal ──────────────────────────────────────
             var lblMain = new Label
             {
                 Text = "Coloque los audífonos\nen las orejas",
-                Font = new Font("Segoe UI", 23f, FontStyle.Bold),
+                Font = new Font("Segoe UI", 22f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 AutoSize = false,
-                Size = new Size(420, 200),
-                Location = new Point(((Screen.PrimaryScreen.Bounds.Width + 120) / 2) - 620, ((Screen.PrimaryScreen.Bounds.Height) / 2) - 420),
+                Size = new Size(400, 180),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left
+                Anchor = AnchorStyles.None
             };
 
+            // ── Botón Continuar ──────────────────────────────────────
             var btnReady = new Button
             {
                 Text = "🎧  Listo — Continuar",
@@ -545,26 +569,22 @@ namespace BluetoothHeadphoneTest
                 BackColor = AccentGreen,
                 FlatStyle = FlatStyle.Flat,
                 Size = new Size(260, 52),
-                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2) - 520, ((Screen.PrimaryScreen.Bounds.Height) / 2) - 100),
                 Cursor = Cursors.Hand,
-                Anchor = AnchorStyles.Top | AnchorStyles.Left
+                Anchor = AnchorStyles.None
             };
             btnReady.FlatAppearance.BorderSize = 0;
             btnReady.Click += (s, e) => FireTestCompleted(true);
 
-            // ── Columna derecha: espacio reservado para imagen ──────
-            // PictureBox listo para asignar una Image desde recursos
+            // ── Imagen del dispositivo ───────────────────────────────
             var picBox = new PictureBox
             {
-                Size = new Size(620, 400),
-                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2) - 100, 240),
+                Size = new Size(500, 340),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
                 BorderStyle = BorderStyle.None,
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
+                Anchor = AnchorStyles.None
             };
 
-            // Placeholder mientras no haya imagen asignada
             picBox.Paint += (s, e) =>
             {
                 if (picBox.Image != null) return;
@@ -574,31 +594,49 @@ namespace BluetoothHeadphoneTest
                 e.Graphics.DrawRectangle(pen, 0, 0, picBox.Width - 1, picBox.Height - 1);
                 e.Graphics.DrawString("[ Imagen ]", font, brush,
                     new RectangleF(0, 0, picBox.Width, picBox.Height),
-                    new StringFormat
-                    {
-                        Alignment = StringAlignment.Center,
-                        LineAlignment = StringAlignment.Center
-                    });
+                    new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
             };
 
-            // ── Cargar imagen del dispositivo seleccionado ──────────
-            // DeviceAssets busca en assets/{ModeloDispositivo}/device.jpg
-            // y hace fallback a la imagen raíz si no existe carpeta específica.
             try
             {
                 var img = DeviceAssets.LoadDeviceImage();
-                if (img != null)
-                    picBox.Image = img;
+                if (img != null) picBox.Image = img;
             }
-            catch { /* Si no se encuentra la imagen, se muestra el placeholder */ }
+            catch { }
 
             card.Controls.AddRange(new Control[] { lblMain, btnReady, picBox });
 
-            // Reposicionar imagen al redimensionar la ventana
-            card.Resize += (s, e) =>
+            // ── Posicionamiento relativo — se recalcula en cada Resize ───
+            Action relayout = () =>
             {
-                picBox.Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2) - 100, 240);
+                int w = card.Width;
+                int h = card.Height;
+                int cy = 128;                        // inicio del área de contenido
+
+                // Columna izquierda (~45% del ancho)
+                int leftW = (int)(w * 0.44);
+                int textH = 180;
+                int textY = cy + (h - cy - 48 - 52 - textH) / 2;
+                textY = Math.Max(cy + 16, textY);
+
+                lblMain.Location = new Point(24, textY);
+                lblMain.Size = new Size(leftW - 32, textH);
+
+                btnReady.Location = new Point(24, textY + textH + 16);
+                btnReady.Size = new Size(Math.Min(260, leftW - 32), 52);
+
+                // Columna derecha — imagen
+                int imgX = leftW + 16;
+                int imgW = Math.Max(80, w - imgX - 16);
+                int imgH = Math.Max(80, h - cy - 48 - 16);   // 48 = statusBar
+                picBox.Location = new Point(imgX, cy);
+                picBox.Size = new Size(imgW, imgH);
             };
+
+            card.Resize += (s, e) => relayout();
+            // Ejecutar al primer layout
+            this.HandleCreated += (s, e) => relayout();
+            relayout();
 
             SetStatus("⏳  Coloque los audífonos y presione Continuar...", AccentYellow);
         }
@@ -630,12 +668,15 @@ namespace BluetoothHeadphoneTest
                 BackColor = ColorTranslator.FromHtml("#E0F4FA"),
                 AutoSize = false,
                 Size = new Size(stepsPanel.Width - 10, 28),
-                Location = new Point(20, 188),
+                Location = new Point(16, 188),
                 TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(8, 0, 0, 0),
+                Padding = new Padding(6, 0, 0, 0),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             stepsPanel.Controls.Add(_lblDeviceName);
+            stepsPanel.Resize += (s, e) =>
+                _lblDeviceName.Size = new Size(stepsPanel.Width - 10, 28);
+
             MakeInfo("Tiempo máximo de espera: 30 segundos.", 224);
             SetStatus("⏳  Buscando dispositivo Bluetooth conectado...", AccentYellow);
 
@@ -682,7 +723,7 @@ namespace BluetoothHeadphoneTest
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  2. PLAY / PAUSE  — detecta por cambio de estado del reproductor
+    //  2. PLAY / PAUSE
     // ═══════════════════════════════════════════════════════════════════════════
     public class PlayPausePanel : TestPanel
     {
@@ -690,7 +731,6 @@ namespace BluetoothHeadphoneTest
         private bool _pauseDetected = false;
         private bool _resumeDetected = false;
         private bool _done = false;
-        private Label _lblStep1, _lblStep2;
 
         public PlayPausePanel() : base(3, "Play / Pausa", "⏯", withPlayer: true)
         {
@@ -698,10 +738,8 @@ namespace BluetoothHeadphoneTest
             MakeStep(2, "El audio debe PAUSAR — el reproductor lo mostrará.", 56);
             MakeStep(3, "Presione nuevamente — el audio debe REANUDAR.", 98);
             MakeAnimatedGif("playpause.gif");
-
             SetStatus("⏳  Presione Play/Pausa en el audífono para pausar el audio...", AccentYellow);
 
-            // Detect via player state change — works regardless of HOW the headphone sends the signal
             Player.Audio.StateChanged += OnPlayerStateChanged;
 
             _timeout = new System.Windows.Forms.Timer { Interval = 25000 };
@@ -724,7 +762,6 @@ namespace BluetoothHeadphoneTest
                 SetStatus("✔  Pausa detectada — presione nuevamente para reanudar...", AccentOrange);
                 return;
             }
-
             if (_pauseDetected && !_resumeDetected && state == AudioPlayer.PlayerState.Playing)
             {
                 _resumeDetected = true;
@@ -748,7 +785,7 @@ namespace BluetoothHeadphoneTest
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  3. PREVIOUS TRACK — detecta por cambio de pista hacia atrás
+    //  3. PREVIOUS TRACK
     // ═══════════════════════════════════════════════════════════════════════════
     public class PreviousTrackPanel : TestPanel
     {
@@ -761,13 +798,9 @@ namespace BluetoothHeadphoneTest
             MakeStep(2, "Presione el botón de Pista Anterior en el audífono.", 56);
             MakeStep(3, "El reproductor mostrará el cambio de pista automáticamente.", 98);
             MakeAnimatedGif("previous.gif");
-
             SetStatus("⏳  Esperando comando de Pista Anterior...", AccentYellow);
 
-            // Avanzar a pista 2 para que haya pista anterior detectable
             Player.Audio.NextTrack();
-
-            // Escuchar la tecla exacta — no cualquier cambio de pista
             AppCommandRouter.OnMediaKey += OnMediaKey;
 
             _timeout = new System.Windows.Forms.Timer { Interval = 20000 };
@@ -793,18 +826,13 @@ namespace BluetoothHeadphoneTest
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                _done = true;
-                AppCommandRouter.OnMediaKey -= OnMediaKey;
-                _timeout?.Dispose();
-            }
+            if (disposing) { _done = true; AppCommandRouter.OnMediaKey -= OnMediaKey; _timeout?.Dispose(); }
             base.Dispose(disposing);
         }
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
-    //  4. NEXT TRACK — detecta por cambio de pista hacia adelante
+    //  4. NEXT TRACK
     // ═══════════════════════════════════════════════════════════════════════════
     public class NextTrackPanel : TestPanel
     {
@@ -817,10 +845,8 @@ namespace BluetoothHeadphoneTest
             MakeStep(2, "Presione el botón de Pista Siguiente en el audífono.", 56);
             MakeStep(3, "El reproductor mostrará el cambio de pista automáticamente.", 98);
             MakeAnimatedGif("next.gif");
-
             SetStatus("⏳  Esperando comando de Pista Siguiente...", AccentYellow);
 
-            // Escuchar la tecla exacta — no cualquier cambio de pista
             AppCommandRouter.OnMediaKey += OnMediaKey;
 
             _timeout = new System.Windows.Forms.Timer { Interval = 20000 };
@@ -846,12 +872,7 @@ namespace BluetoothHeadphoneTest
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing)
-            {
-                _done = true;
-                AppCommandRouter.OnMediaKey -= OnMediaKey;
-                _timeout?.Dispose();
-            }
+            if (disposing) { _done = true; AppCommandRouter.OnMediaKey -= OnMediaKey; _timeout?.Dispose(); }
             base.Dispose(disposing);
         }
     }
@@ -884,22 +905,21 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 9f, FontStyle.Italic),
                 ForeColor = AccentCyan,
                 AutoSize = false,
-                Size = new Size(stepsPanel.Width - 40, 24),
-                Location = new Point(20, 138),
+                Size = new Size(stepsPanel.Width - 32, 24),
+                Location = new Point(16, 138),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             stepsPanel.Controls.Add(lblFreq);
-            stepsPanel.Resize += (s, e) => lblFreq.Size = new Size(stepsPanel.Width - 40, 24);
+            stepsPanel.Resize += (s, e) => lblFreq.Size = new Size(stepsPanel.Width - 32, 24);
 
+            // ── Controles de volumen (posición relativa al card) ─────
             _lblTarget = new Label
             {
                 Text = "Registrando nivel inicial...",
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 ForeColor = AccentYellow,
                 AutoSize = false,
-                Size = new Size(card.Width - 48, 28),
-                Location = new Point(24, 386),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
@@ -909,17 +929,16 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
                 ForeColor = TextMuted,
                 AutoSize = false,
-                Size = new Size(140, 24),
-                Location = new Point(24, 522),
-                TextAlign = ContentAlignment.MiddleLeft
+                Size = new Size(130, 24),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
             _volBar = new ProgressBar
             {
                 Minimum = 0,
                 Maximum = 100,
                 Value = 50,
-                Size = new Size(card.Width - 200, 24),
-                Location = new Point(54, 550),
+                Style = ProgressBarStyle.Continuous,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             _volLabel = new Label
@@ -929,18 +948,15 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentYellow,
                 AutoSize = false,
                 Size = new Size(70, 24),
-                Location = new Point(card.Width - 120, 1050),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
             card.Controls.AddRange(new Control[] { _lblTarget, lblBarTitle, _volBar, _volLabel });
-            card.Resize += (s, e) =>
-            {
-                _lblTarget.Size = new Size(card.Width - 48, 28);
-                _volBar.Size = new Size(card.Width - 200, 24);
-                _volLabel.Location = new Point(card.Width - 120, 550);
-            };
+
+            // Posicionamiento relativo de los controles de volumen
+            card.Resize += (s, e) => RelayoutVolumeControls(lblBarTitle);
+            RelayoutVolumeControls(lblBarTitle);
 
             _monitor = new VolumeMonitor();
             _startVolume = _monitor.CurrentVolume;
@@ -958,6 +974,25 @@ namespace BluetoothHeadphoneTest
                 if (!_completed) AutoFail("No se alcanzó el nivel de volumen requerido");
             };
             _timeout.Start();
+        }
+
+        private void RelayoutVolumeControls(Label lblBarTitle)
+        {
+            // Zona de volumen: debajo del reproductor (~55% ancho, alineado con stepsPanel)
+            int colW = (int)(card.Width * 0.54) - 8;
+            int baseY = 128 + 160 + 110 + 24;   // stepsTop + stepsH + playerH + gap
+            baseY = Math.Min(baseY, card.Height - 200);
+
+            _lblTarget.Location = new Point(16, baseY);
+            _lblTarget.Size = new Size(colW - 16, 28);
+
+            lblBarTitle.Location = new Point(16, baseY + 36);
+
+            _volBar.Location = new Point(16, baseY + 64);
+            _volBar.Size = new Size(Math.Max(80, colW - 90), 24);
+
+            _volLabel.Location = new Point(16 + Math.Max(80, colW - 90) + 4, baseY + 64);
+            _volLabel.Size = new Size(70, 24);
         }
 
         private void OnVolumeChanged(float vol)
@@ -1016,13 +1051,13 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 9f, FontStyle.Italic),
                 ForeColor = AccentCyan,
                 AutoSize = false,
-                Size = new Size(stepsPanel.Width - 40, 24),
-                Location = new Point(20, 138),
+                Size = new Size(stepsPanel.Width - 32, 24),
+                Location = new Point(16, 138),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             stepsPanel.Controls.Add(lblFreq);
-            stepsPanel.Resize += (s, e) => lblFreq.Size = new Size(stepsPanel.Width - 40, 24);
+            stepsPanel.Resize += (s, e) => lblFreq.Size = new Size(stepsPanel.Width - 32, 24);
 
             _lblTarget = new Label
             {
@@ -1030,8 +1065,6 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 10f, FontStyle.Bold),
                 ForeColor = AccentYellow,
                 AutoSize = false,
-                Size = new Size(card.Width - 48, 28),
-                Location = new Point(24, 386),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
@@ -1041,17 +1074,16 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 9f, FontStyle.Bold),
                 ForeColor = TextMuted,
                 AutoSize = false,
-                Size = new Size(140, 24),
-                Location = new Point(24, 522),
-                TextAlign = ContentAlignment.MiddleLeft
+                Size = new Size(130, 24),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
             _volBar = new ProgressBar
             {
                 Minimum = 0,
                 Maximum = 100,
                 Value = 50,
-                Size = new Size(card.Width - 200, 24),
-                Location = new Point(24, 550),
+                Style = ProgressBarStyle.Continuous,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             _volLabel = new Label
@@ -1061,18 +1093,14 @@ namespace BluetoothHeadphoneTest
                 ForeColor = AccentYellow,
                 AutoSize = false,
                 Size = new Size(70, 24),
-                Location = new Point(card.Width - 120, 550),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
             card.Controls.AddRange(new Control[] { _lblTarget, lblBarTitle, _volBar, _volLabel });
-            card.Resize += (s, e) =>
-            {
-                _lblTarget.Size = new Size(card.Width - 48, 28);
-                _volBar.Size = new Size(card.Width - 200, 24);
-                _volLabel.Location = new Point(card.Width - 120, 550);
-            };
+
+            card.Resize += (s, e) => RelayoutVolumeControls(lblBarTitle);
+            RelayoutVolumeControls(lblBarTitle);
 
             _monitor = new VolumeMonitor();
             _startVolume = _monitor.CurrentVolume;
@@ -1090,6 +1118,24 @@ namespace BluetoothHeadphoneTest
                 if (!_completed) AutoFail("No se alcanzó el nivel de volumen requerido");
             };
             _timeout.Start();
+        }
+
+        private void RelayoutVolumeControls(Label lblBarTitle)
+        {
+            int colW = (int)(card.Width * 0.54) - 8;
+            int baseY = 128 + 160 + 110 + 24;
+            baseY = Math.Min(baseY, card.Height - 200);
+
+            _lblTarget.Location = new Point(16, baseY);
+            _lblTarget.Size = new Size(colW - 16, 28);
+
+            lblBarTitle.Location = new Point(16, baseY + 36);
+
+            _volBar.Location = new Point(16, baseY + 64);
+            _volBar.Size = new Size(Math.Max(80, colW - 90), 24);
+
+            _volLabel.Location = new Point(16 + Math.Max(80, colW - 90) + 4, baseY + 64);
+            _volLabel.Size = new Size(70, 24);
         }
 
         private void OnVolumeChanged(float vol)

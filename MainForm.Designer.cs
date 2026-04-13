@@ -45,13 +45,11 @@ namespace BluetoothHeadphoneTest
             this.FormBorderStyle = FormBorderStyle.None;
             this.WindowState = FormWindowState.Maximized;
             this.Bounds = Screen.PrimaryScreen.Bounds;
-            this.MinimumSize = Screen.PrimaryScreen.Bounds.Size;
-            this.MaximumSize = Screen.PrimaryScreen.Bounds.Size;
+            this.MinimumSize = new Size(800, 600);
+            // Sin MaximumSize fijo => funciona en cualquier resolución
 
             // ── FORM ──────────────────────────────────────────────
             this.Text = "PRUEBA DE AUDÍFONOS BLUETOOTH";
-            this.Size = new Size(900, 700);
-            this.MinimumSize = new Size(900, 700);
             this.BackColor = ColorTranslator.FromHtml("#F4F7FC");
             this.ForeColor = Color.White;
             this.Font = new Font("Segoe UI", 10f);
@@ -61,7 +59,7 @@ namespace BluetoothHeadphoneTest
             panelHeader = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 160,
+                Height = 64,
                 BackColor = ColorTranslator.FromHtml("#E8EEF8"),
                 Padding = new Padding(20, 0, 20, 0)
             };
@@ -73,8 +71,9 @@ namespace BluetoothHeadphoneTest
                 ForeColor = ColorTranslator.FromHtml("#0099BB"),
                 AutoSize = false,
                 Size = new Size(580, 40),
-                Location = new Point(20, 20),
-                TextAlign = ContentAlignment.MiddleLeft
+                Location = new Point(20, 12),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
 
             labelDateTime = new Label
@@ -84,13 +83,16 @@ namespace BluetoothHeadphoneTest
                 ForeColor = ColorTranslator.FromHtml("#5A6F90"),
                 AutoSize = false,
                 Size = new Size(200, 40),
-                Location = new Point(2250, 20),
-                TextAlign = ContentAlignment.MiddleRight
+                Location = new Point(panelHeader.Width - 220, 12),
+                TextAlign = ContentAlignment.MiddleRight,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
+
+            panelHeader.Resize += (s, e) =>
+                labelDateTime.Location = new Point(panelHeader.Width - 220, 12);
 
             panelHeader.Controls.AddRange(new Control[] { labelTitle, labelDateTime });
 
-            // Timer para fecha/hora
             var clockTimer = new System.Windows.Forms.Timer(components) { Interval = 1000, Enabled = true };
             clockTimer.Tick += (s, e) => RefreshDateTime();
 
@@ -110,8 +112,9 @@ namespace BluetoothHeadphoneTest
                 ForeColor = ColorTranslator.FromHtml("#0099BB"),
                 AutoSize = false,
                 Size = new Size(160, 28),
-                Location = new Point(30, 8),
-                TextAlign = ContentAlignment.MiddleLeft
+                Location = new Point(20, 8),
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
 
             progressBarMain = new ProgressBar
@@ -119,10 +122,15 @@ namespace BluetoothHeadphoneTest
                 Minimum = 0,
                 Maximum = 100,
                 Value = 0,
-                Size = new Size(1550, 18),
-                Location = new Point(190, 14),
-                Style = ProgressBarStyle.Continuous
+                Size = new Size(400, 18),
+                Location = new Point(190, 13),
+                Style = ProgressBarStyle.Continuous,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
+
+            panelProgress.Resize += (s, e) =>
+                progressBarMain.Size = new Size(
+                    Math.Max(100, panelProgress.Width - 210), 18);
 
             panelProgress.Controls.AddRange(new Control[] { labelProgress, progressBarMain });
 
@@ -160,7 +168,8 @@ namespace BluetoothHeadphoneTest
                 BackColor = ColorTranslator.FromHtml("#00A85A"),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 11f, FontStyle.Bold),
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
             btnPass.FlatAppearance.BorderSize = 0;
             btnPass.Visible = false;
@@ -174,7 +183,8 @@ namespace BluetoothHeadphoneTest
                 BackColor = ColorTranslator.FromHtml("#CC2222"),
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 11f, FontStyle.Bold),
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
             btnFail.FlatAppearance.BorderSize = 0;
             btnFail.Visible = false;
@@ -185,10 +195,15 @@ namespace BluetoothHeadphoneTest
                 Font = new Font("Segoe UI", 9f, FontStyle.Italic),
                 ForeColor = ColorTranslator.FromHtml("#5A6F90"),
                 AutoSize = false,
-                Size = new Size(820, 46),
+                Size = new Size(400, 46),
                 Location = new Point(20, 13),
-                TextAlign = ContentAlignment.MiddleLeft
+                TextAlign = ContentAlignment.MiddleLeft,
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
             };
+
+            panelFooter.Resize += (s, e) =>
+                labelStatus.Size = new Size(
+                    Math.Max(200, panelFooter.Width - 420), 46);
 
             panelFooter.Controls.AddRange(new Control[] { btnPass, btnFail, labelStatus });
 
@@ -198,7 +213,6 @@ namespace BluetoothHeadphoneTest
             this.Controls.Add(panelHeader);
             this.Controls.Add(panelFooter);
 
-            // Expose refs
             this.BtnPass = btnPass;
             this.BtnFail = btnFail;
             this.LabelStatus = labelStatus;
@@ -206,7 +220,6 @@ namespace BluetoothHeadphoneTest
             this.ResumeLayout(false);
         }
 
-        // Public refs for TestStepManager
         public Button BtnPass { get; private set; }
         public Button BtnFail { get; private set; }
         public Label LabelStatus { get; private set; }

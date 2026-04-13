@@ -18,6 +18,11 @@ namespace BluetoothHeadphoneTest
         public void Initialize()
         {
             form.Session.Reset();
+
+            // Sincronizar DeviceAssets con el dispositivo seleccionado actualmente
+            // (puede haber cambiado si el operador eligió uno diferente en "Nueva prueba")
+            DeviceAssets.DeviceName = form.Session.SelectedDevice?.Name ?? string.Empty;
+
             // Re-register hotkeys in case they were lost (e.g. after another app grabbed them)
             AppCommandRouter.Unregister();
             AppCommandRouter.Register(form.Handle);
