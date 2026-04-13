@@ -1,37 +1,23 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>BluetoothHeadphoneTest</AssemblyName>
-    <RootNamespace>BluetoothHeadphoneTest</RootNamespace>
-    <Nullable>disable</Nullable>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net9.0-windows</TargetFramework>
+		<UseWindowsForms>true</UseWindowsForms>
+		<AssemblyName>BluetoothHeadphoneTest</AssemblyName>
+		<RootNamespace>BluetoothHeadphoneTest</RootNamespace>
+		<Nullable>disable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <None Remove="assets\next.gif" />
-    <None Remove="assets\playpause.gif" />
-    <None Remove="assets\previous.gif" />
-    <None Remove="assets\volumedown.gif" />
-    <None Remove="assets\volumeup.gif" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="NAudio" Version="2.2.1" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="NAudio" Version="2.2.1" />
-	 <EmbeddedResource Include="assets\Momentum4.jpg">
-	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-	 </EmbeddedResource>
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="assets\next.gif" />
-    <EmbeddedResource Include="assets\playpause.gif" />
-    <EmbeddedResource Include="assets\previous.gif" />
-    <EmbeddedResource Include="assets\volumedown.gif" />
-    <EmbeddedResource Include="assets\volumeup.gif" />
-  </ItemGroup>
+	<!-- Incluye TODOS los archivos de assets automáticamente como recurso embebido -->
+	<ItemGroup>
+		<EmbeddedResource Include="assets\**\*.*" />
+	</ItemGroup>
 
 </Project>

@@ -64,6 +64,24 @@ namespace BluetoothHeadphoneTest
                 TextAlign = ContentAlignment.MiddleCenter
             };
 
+            // ── Nombre del dispositivo — esquina superior derecha ────────────
+            var labelDevice = new Label
+            {
+                Text = string.IsNullOrWhiteSpace(DeviceAssets.DeviceName)
+                    ? "🎧  (sin dispositivo)"
+                    : $"🎧  {DeviceAssets.DeviceName}",
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                ForeColor = ColorTranslator.FromHtml("#1A2640"),
+                BackColor = ColorTranslator.FromHtml("#E0F4FA"),
+                AutoSize = false,
+                Size = new Size(260, 28),
+                Location = new Point(card.Width - 284, 20),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            card.Controls.Add(labelDevice);
+            card.Resize += (s, e) => labelDevice.Location = new Point(card.Width - 284, 20);
+
             labelIcon = new Label
             {
                 Text = icon,
@@ -237,9 +255,11 @@ namespace BluetoothHeadphoneTest
 
         /// <summary>
         /// Crea un PictureBox con un GIF animado cargado desde recurso embebido.
+        /// Busca primero en la carpeta del dispositivo seleccionado; si no existe,
+        /// usa el GIF genérico de la raíz de assets.
         /// El GIF se posiciona en la columna derecha del card, alineado con el stepsPanel.
         /// </summary>
-        protected PictureBox MakeAnimatedGif(string resourceFileName)
+        protected PictureBox MakeAnimatedGif(string gifFileName)
         {
             var pic = new PictureBox
             {
@@ -251,29 +271,21 @@ namespace BluetoothHeadphoneTest
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
 
-            // Cargar GIF animado desde recurso embebido
+            // Cargar GIF animado usando DeviceAssets (busca primero en carpeta del modelo)
             try
             {
-                var assembly = System.Reflection.Assembly.GetExecutingAssembly();
-                string resName = assembly.GetManifestResourceNames()
-                    .FirstOrDefault(n => n.EndsWith(resourceFileName));
-
-                if (resName != null)
+                var img = DeviceAssets.LoadGif(gifFileName);
+                if (img != null)
                 {
-                    var stream = assembly.GetManifestResourceStream(resName);
-                    if (stream != null)
+                    pic.Image = img;
+                    // Activar animación del GIF
+                    ImageAnimator.Animate(img, (s, e) =>
                     {
-                        var img = Image.FromStream(stream);
-                        pic.Image = img;
-                        // Activar animación del GIF
-                        ImageAnimator.Animate(img, (s, e) =>
-                        {
-                            if (pic.IsDisposed) return;
-                            ImageAnimator.UpdateFrames(img);
-                            pic.Invalidate();
-                        });
-                        pic.Disposed += (s, e) => ImageAnimator.StopAnimate(img, null);
-                    }
+                        if (pic.IsDisposed) return;
+                        ImageAnimator.UpdateFrames(img);
+                        pic.Invalidate();
+                    });
+                    pic.Disposed += (s, e) => ImageAnimator.StopAnimate(img, null);
                 }
             }
             catch { /* placeholder vacío si no encuentra el recurso */ }
@@ -285,7 +297,7 @@ namespace BluetoothHeadphoneTest
                 using var pen = new Pen(BorderColor, 1);
                 using var font = new Font("Segoe UI", 9f, FontStyle.Italic);
                 using var brush = new SolidBrush(TextMuted);
-                e.Graphics.DrawRectangle(pen, 0, 0, pic.Width*2 - 1, pic.Height - 1);
+                e.Graphics.DrawRectangle(pen, 0, 0, pic.Width * 2 - 1, pic.Height - 1);
                 e.Graphics.DrawString("[ GIF ]", font, brush,
                     new RectangleF(0, 0, pic.Width, pic.Height),
                     new StringFormat
@@ -300,7 +312,7 @@ namespace BluetoothHeadphoneTest
             {
                 int gifX = (int)(card.Width * 0.85) + 5;
                 int gifW = card.Width - gifX - 14;
-                pic.Location = new Point(gifX-225, 180);
+                pic.Location = new Point(gifX - 225, 180);
                 pic.Size = new Size(Math.Max(gifW, 80), 180);
             };
             return pic;
@@ -520,7 +532,7 @@ namespace BluetoothHeadphoneTest
                 ForeColor = TextPrimary,
                 AutoSize = false,
                 Size = new Size(420, 200),
-                Location = new Point(((Screen.PrimaryScreen.Bounds.Width + 120) / 2)-620, ((Screen.PrimaryScreen.Bounds.Height) / 2) -420),
+                Location = new Point(((Screen.PrimaryScreen.Bounds.Width + 120) / 2) - 620, ((Screen.PrimaryScreen.Bounds.Height) / 2) - 420),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
@@ -533,7 +545,7 @@ namespace BluetoothHeadphoneTest
                 BackColor = AccentGreen,
                 FlatStyle = FlatStyle.Flat,
                 Size = new Size(260, 52),
-                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2)-520, ((Screen.PrimaryScreen.Bounds.Height)/2)-100),
+                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2) - 520, ((Screen.PrimaryScreen.Bounds.Height) / 2) - 100),
                 Cursor = Cursors.Hand,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
@@ -545,7 +557,7 @@ namespace BluetoothHeadphoneTest
             var picBox = new PictureBox
             {
                 Size = new Size(620, 400),
-                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2)-100, 240),
+                Location = new Point(((Screen.PrimaryScreen.Bounds.Width) / 2) - 100, 240),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ColorTranslator.FromHtml("#EAF0FA"),
                 BorderStyle = BorderStyle.None,
@@ -569,19 +581,14 @@ namespace BluetoothHeadphoneTest
                     });
             };
 
-            // ── Cargar imagen desde recurso embebido ────────────────
+            // ── Cargar imagen del dispositivo seleccionado ──────────
+            // DeviceAssets busca en assets/{ModeloDispositivo}/device.jpg
+            // y hace fallback a la imagen raíz si no existe carpeta específica.
             try
             {
-                var assembly = System.Reflection.Assembly.GetExecutingAssembly();
-                string resourceName = assembly.GetManifestResourceNames()
-                    .FirstOrDefault(n => n.EndsWith("Momentum4.jpg"));
-
-                if (resourceName != null)
-                {
-                    using var stream = assembly.GetManifestResourceStream(resourceName);
-                    if (stream != null)
-                        picBox.Image = Image.FromStream(stream);
-                }
+                var img = DeviceAssets.LoadDeviceImage();
+                if (img != null)
+                    picBox.Image = img;
             }
             catch { /* Si no se encuentra la imagen, se muestra el placeholder */ }
 

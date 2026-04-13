@@ -11,10 +11,15 @@ namespace BluetoothHeadphoneTest
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            // Mostrar selección de dispositivo antes de iniciar pruebas
             using var selectForm = new DeviceSelectForm();
             if (selectForm.ShowDialog() != DialogResult.OK)
-                return;  // Operador cerró sin seleccionar
+                return;
+
+            DeviceAssets.DeviceName = selectForm.SelectedDevice?.Name ?? string.Empty;
+
+            // ── DEBUG: muestra todos los recursos embebidos y el DeviceName ──
+            // Quita esta línea cuando ya funcione correctamente
+            DeviceAssets.DumpResources();
 
             var mainForm = new MainForm();
             mainForm.Session.SelectedDevice = selectForm.SelectedDevice;
