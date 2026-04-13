@@ -19,7 +19,7 @@ namespace BluetoothHeadphoneTest
 
             // ── DEBUG: muestra todos los recursos embebidos y el DeviceName ──
             // Quita esta línea cuando ya funcione correctamente
-            DeviceAssets.DumpResources();
+            //DeviceAssets.DumpResources();
 
             var mainForm = new MainForm();
             mainForm.Session.SelectedDevice = selectForm.SelectedDevice;
